@@ -60,6 +60,35 @@ def action_id(command: str, vin: str) -> str:
     return f"{ACTION_PREFIX}_{command}_{vin.upper()}"
 
 
+VIN_PLACEHOLDER = "<vin>"
+
+
+def hide_vin(data: Any, vin: str) -> Any:
+    """Swap the vehicle's VIN, in any letter case, for a placeholder.
+
+    The Ford integration puts the VIN in its device name (so in every entity's
+    friendly name), its entity IDs and some error messages. Diagnostics and logs
+    end up in public issues, so they must not carry it. Dict keys are scrubbed
+    too. FordPass China's sha256 token is hidden the same way.
+    """
+    if not vin:
+        return data
+    pattern = re.compile(re.escape(vin), re.IGNORECASE)
+    return _hide(data, pattern)
+
+
+def _hide(data: Any, pattern: re.Pattern[str]) -> Any:
+    if isinstance(data, str):
+        return pattern.sub(VIN_PLACEHOLDER, data)
+    if isinstance(data, Mapping):
+        return {
+            _hide(key, pattern): _hide(value, pattern) for key, value in data.items()
+        }
+    if isinstance(data, (list, tuple, set)):
+        return [_hide(item, pattern) for item in data]
+    return data
+
+
 def parse_action(action: str | None, vin: str) -> str | None:
     """Return the command if the action belongs to this vehicle."""
     if not action:

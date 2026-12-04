@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 
 from . import FordAssistantConfigEntry
 from .const import CONF_PHONE_TRACKER, CONF_VIN
+from .logic import hide_vin
 
 TO_REDACT = {
     CONF_VIN,
@@ -60,6 +61,19 @@ async def async_get_config_entry_diagnostics(
                 "attributes": async_redact_data(dict(state.attributes), TO_REDACT),
             }
         )
+    return hide_vin(
+        _diagnostics(hass, entry, controller, drivers, states), controller.vin
+    )
+
+
+def _diagnostics(
+    hass: HomeAssistant,
+    entry: FordAssistantConfigEntry,
+    controller: Any,
+    drivers: dict[str, str],
+    states: dict[str, Any],
+) -> dict[str, Any]:
+    """The diagnostics, before the VIN is hidden."""
     return {
         "data": async_redact_data(dict(entry.data), TO_REDACT),
         "options": _hide_drivers(
@@ -69,10 +83,7 @@ async def async_get_config_entry_diagnostics(
         "numbers": controller.numbers,
         "times": {k: v.isoformat() for k, v in controller.times.items()},
         "latched": controller.latched,
-        "ford_entities": {
-            role: e.replace(controller.vin.lower(), "<vin>")
-            for role, e in controller.entities.items()
-        },
+        "ford_entities": dict(controller.entities),
         "ford_states": states,
         "last_event": None
         if controller.last_event is None

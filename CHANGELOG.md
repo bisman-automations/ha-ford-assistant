@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.3] - 2026-12-04
+
+### Security
+
+- **Your VIN stays out of diagnostics and logs.** The Ford integration puts the vehicle's VIN in its device name, its entity IDs and some error messages. Downloaded diagnostics (through the entities' names) and the warnings Ford Assistant logs when a command or a notification fails could show the full VIN. It's now replaced with `<vin>` everywhere in both, so they're safe to attach to an issue.
+
 ## [1.9.2] - 2026-11-27
 
 ### Changed
@@ -218,6 +224,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Actionable notifications with Lock, Honk & Flash, Start and Stop buttons.
 - Feature switches, number and time settings on the vehicle's device, a last-event sensor, a `ford_assistant_alert` event, a repair issue for missing Ford entities, and diagnostics.
 
+[1.9.3]: https://github.com/bisman-automations/ha-ford-assistant/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/bisman-automations/ha-ford-assistant/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/bisman-automations/ha-ford-assistant/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/bisman-automations/ha-ford-assistant/compare/v1.8.4...v1.9.0

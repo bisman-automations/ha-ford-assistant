@@ -94,6 +94,7 @@ from .logic import (
     active_indicators,
     countdown_minutes,
     for_apple,
+    hide_vin,
     humanize,
     in_quiet_hours,
     is_apple,
@@ -1162,7 +1163,9 @@ class FordAssistantController:
                     "notify", service, sent, blocking=True
                 )
             except HomeAssistantError as err:
-                _LOGGER.warning("Could not notify via %s: %s", service, err)
+                _LOGGER.warning(
+                    "Could not notify via %s: %s", service, hide_vin(str(err), self.vin)
+                )
 
     async def _flush_deferred(self) -> None:
         """Send alerts held during quiet hours."""
@@ -1204,7 +1207,12 @@ class FordAssistantController:
                         blocking=True,
                     )
                 except HomeAssistantError as err:
-                    _LOGGER.debug("Could not clear %s via %s: %s", kind, service, err)
+                    _LOGGER.debug(
+                        "Could not clear %s via %s: %s",
+                        kind,
+                        service,
+                        hide_vin(str(err), self.vin),
+                    )
 
     @callback
     def _record(self, kind: str, title: str, message: str = "") -> None:
@@ -1243,7 +1251,13 @@ class FordAssistantController:
                 context=context,
             )
         except HomeAssistantError as err:
-            _LOGGER.warning("%s.%s on %s failed: %s", domain, service, entity_id, err)
+            _LOGGER.warning(
+                "%s.%s on %s failed: %s",
+                domain,
+                service,
+                hide_vin(entity_id, self.vin),
+                hide_vin(str(err), self.vin),
+            )
             return False
         return True
 
